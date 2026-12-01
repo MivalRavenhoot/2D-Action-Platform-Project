@@ -8,15 +8,21 @@ public class PlayerMovement : MonoBehaviour
     public PlayerInput playerInput;
 
     [Header("Movement Variables")]
-    [SerializeField] float Speed = 8f;
-    [SerializeField] float JumpForce = 16;
+    [SerializeField] float Speed;
+    [SerializeField] float JumpForce;
     [SerializeField] float jumpCutMultiplier = .5f;
     [SerializeField] float normalGravity;
     [SerializeField] float fallGravity;
     [SerializeField] float jumpGravity;
 
+
     public int facingDirection = 1;
+
+
+    //Inputs
     public Vector2 moveInput;
+    private bool jumpPressed;
+    private bool jumpReleased;
 
     [Header("Ground Check")]
     public Transform groundCheck;
@@ -34,15 +40,40 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        ApplyVariableGravity();
-        CheckGrounded();
         Flip();
     }
     
     private void FixedUpdate()
     {
+        ApplyVariableGravity();
+        CheckGrounded();
+        HandleMovement();
+        HandleJump();
+    }
+
+    private void HandleMovement()
+    {
         float targetSpeed = moveInput.x * Speed;
         rb.linearVelocity = new Vector2(targetSpeed, rb.linearVelocity.y);
+    }
+
+    private void HandleJump()
+    {
+        if(jumpPressed && isGrounded)
+        {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, JumpForce);
+            jumpPressed = false;
+            jumpReleased = false;
+        }
+
+        if (jumpReleased)
+        {
+            if (rb.linearVelocity.y > 0) //if still going up
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * jumpCutMultiplier);
+            }
+            jumpReleased = false;
+        }
     }
 
     void ApplyVariableGravity()
@@ -89,21 +120,19 @@ public class PlayerMovement : MonoBehaviour
     {
         if (value.isPressed && isGrounded)
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, JumpForce);
+            jumpPressed = true;
+            jumpReleased = false;
         }
         else //button is released
         {
-            if (rb.linearVelocity.y > 0) //if still going up
-            {
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * jumpCutMultiplier);
-            }
+            jumpReleased = true;
         }
     }
 
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.red;
-        Gizmos.DrawSphere(groundCheck.position, groundCheckRadius);
+        Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
     }
 
 
