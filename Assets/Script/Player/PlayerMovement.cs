@@ -1,3 +1,4 @@
+using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -5,10 +6,37 @@ public class PlayerMovement : MonoBehaviour
 {
     public Rigidbody2D rb;
     public PlayerInput playerInput;
-    public Vector2 moveInput;
+
+    [Header("Movement Variables")]
+    [SerializeField] float Speed;
+    [SerializeField] float JumpForce;
+    [SerializeField] float jumpCutMultiplier = .5f;
+    [SerializeField] float normalGravity;
+    [SerializeField] float fallGravity;
+    [SerializeField] float jumpGravity;
+
+
     public int facingDirection = 1;
-    [SerializeField] float Speed = 8f;
-    [SerializeField] float JumpPower = 16;
+
+
+    //Inputs
+    public Vector2 moveInput;
+    private bool jumpPressed;
+    private bool jumpReleased;
+
+    [Header("Ground Check")]
+    public Transform groundCheck;
+    public float groundCheckRadius;
+    public LayerMask groundLayer;
+    private bool isGrounded;
+
+
+
+    private void Start()
+    {
+        rb.gravityScale = normalGravity;
+    }
+
 
     void Update()
     {
@@ -17,13 +45,56 @@ public class PlayerMovement : MonoBehaviour
     
     private void FixedUpdate()
     {
+        ApplyVariableGravity();
+        CheckGrounded();
+        HandleMovement();
+        HandleJump();
+    }
+
+    private void HandleMovement()
+    {
         float targetSpeed = moveInput.x * Speed;
         rb.linearVelocity = new Vector2(targetSpeed, rb.linearVelocity.y);
     }
 
-    public void OnMove(InputValue value)
+    private void HandleJump()
     {
-        moveInput = value.Get<Vector2>();
+        if(jumpPressed && isGrounded)
+        {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, JumpForce);
+            jumpPressed = false;
+            jumpReleased = false;
+        }
+
+        if (jumpReleased)
+        {
+            if (rb.linearVelocity.y > 0) //if still going up
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * jumpCutMultiplier);
+            }
+            jumpReleased = false;
+        }
+    }
+
+    void ApplyVariableGravity()
+    {
+        if(rb.linearVelocity.y < -0.1f)     //falling
+        {
+          rb.gravityScale = fallGravity;  
+        }
+        else if(rb.linearVelocity.y > 0.1f)     //rising
+        {
+            rb.gravityScale = jumpGravity;
+        }
+        else
+        {
+            rb.gravityScale = normalGravity;
+        }
+    }
+
+    void CheckGrounded()
+    {
+        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
     }
 
     void Flip()
@@ -39,4 +110,30 @@ public class PlayerMovement : MonoBehaviour
 
         transform.localScale = new Vector3(facingDirection, 1, 1);
     }
+
+    public void OnMove(InputValue value)
+    {
+        moveInput = value.Get<Vector2>();
+    }
+
+    public void OnJump(InputValue value)
+    {
+        if (value.isPressed && isGrounded)
+        {
+            jumpPressed = true;
+            jumpReleased = false;
+        }
+        else //button is released
+        {
+            jumpReleased = true;
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
+    }
+
+
 }
