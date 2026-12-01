@@ -337,6 +337,9 @@ MonoBehaviour:
   Speed: 16
   JumpForce: 16
   jumpCutMultiplier: 0.5
+  normalGravity: 6
+  fallGravity: 12
+  jumpGravity: 4
   facingDirection: 1
   moveInput: {x: 0, y: 0}
   groundCheck: {fileID: 1635038420}
