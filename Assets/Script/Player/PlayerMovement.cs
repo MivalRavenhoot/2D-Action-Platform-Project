@@ -4,8 +4,10 @@ using UnityEngine.InputSystem;
 
 public class PlayerMovement : MonoBehaviour
 {
+    [Header("Components")]
     public Rigidbody2D rb;
     public PlayerInput playerInput;
+    public Animator anim;
 
     [Header("Movement Variables")]
     [SerializeField] float Speed;
@@ -41,6 +43,7 @@ public class PlayerMovement : MonoBehaviour
     void Update()
     {
         Flip();
+        HandleAnimations();
     }
     
     private void FixedUpdate()
@@ -95,6 +98,17 @@ public class PlayerMovement : MonoBehaviour
     void CheckGrounded()
     {
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+    }
+
+    void HandleAnimations()
+    {
+        anim.SetBool("isJumping", rb.linearVelocity.y > .1f);
+        anim.SetBool("isGrounded", isGrounded);
+
+        anim.SetFloat("yVelocity", rb.linearVelocity.y);
+
+        anim.SetBool("isIdle", Mathf.Abs(moveInput.x) < .1f && isGrounded);
+        anim.SetBool("isRunning", Mathf.Abs(moveInput.x) > .1f && isGrounded);
     }
 
     void Flip()

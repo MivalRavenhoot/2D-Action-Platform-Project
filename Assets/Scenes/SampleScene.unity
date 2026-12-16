@@ -197,6 +197,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   rb: {fileID: 186448115}
   playerInput: {fileID: 186448117}
+  anim: {fileID: 1102392917}
   Speed: 16
   JumpForce: 16
   jumpCutMultiplier: 0.5
@@ -274,8 +275,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Size: {x: 1.35, y: 2.29}
+  m_Offset: {x: -0.09150094, y: -0.104985476}
+  m_Size: {x: 1.6557494, y: 2.7045507}
   m_Direction: 0
 --- !u!1 &519420028
 GameObject:
@@ -720,12 +721,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3145328045451892686, guid: ba17ff99a7e8c4d4391af0398ff60e72, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b48b99a3f9ae21d4d8675436abed4c93, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 5, y: 2.8125}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -777,7 +778,7 @@ Transform:
   m_GameObject: {fileID: 1635038419}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -1.11, z: 0}
+  m_LocalPosition: {x: -0.04, y: -1.47, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
